@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="UTF-8">
+<title>Հայերեն Ձայնային Հաշվիչ</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: "Segoe UI", Arial;
+    color: white;
+    text-align: center;
+
+    background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)),
+    url("https://upload.wikimedia.org/wikipedia/commons/3/3e/Armenia_location_map.svg");
+    background-size: cover;
+}
+
+/* HEADER */
+.header {
+    padding: 20px;
+}
+
+.title {
+    font-size: 26px;
+    color: #00e5ff;
+}
+
+.subtitle {
+    font-size: 14px;
+    opacity: 0.8;
+}
+
+/* MAIN CARD */
+.container {
+    max-width: 380px;
+    margin: 20px auto;
+    background: rgba(255,255,255,0.1);
+    padding: 25px;
+    border-radius: 20px;
+    backdrop-filter: blur(10px);
+}
+
+/* BUTTON */
+button {
+    padding: 15px 25px;
+    font-size: 18px;
+    border: none;
+    border-radius: 10px;
+    background: #00e676;
+    cursor: pointer;
+}
+
+/* TEXT */
+#text {
+    margin-top: 20px;
+    font-size: 16px;
+}
+
+#result {
+    margin-top: 20px;
+    font-size: 28px;
+    color: #00e676;
+}
+
+/* FOOTER APP STYLE */
+.footer {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    background: rgba(0,0,0,0.8);
+    padding: 10px;
+    font-size: 14px;
+}
+
+/* ANIMATION */
+button:hover {
+    transform: scale(1.05);
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <div class="title">🇦🇲 Ձայնային Խելացի Հաշվիչ</div>
+    <div class="subtitle">Խոսիր՝ ես կհաշվեմ և կասեմ</div>
+</div>
+
+<div class="container">
+
+    <button onclick="start()">🎤 Սկսել խոսել</button>
+
+    <div id="text"></div>
+    <div id="result"></div>
+
+</div>
+
+<div class="footer">
+    © Mayis Manukyan | Կայքի ստեղծման իրականացնող
+</div>
+
+<script>
+let recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+recognition.lang = "hy-AM";
+
+function start() {
+    recognition.start();
+}
+
+recognition.onresult = function(e) {
+    let speech = e.results[0][0].transcript.toLowerCase();
+    document.getElementById("text").innerText = "Դու ասեցիր՝ " + speech;
+
+    try {
+        let result = processSpeech(speech);
+        document.getElementById("result").innerText = "Պատասխան՝ " + result;
+
+        speak(result); // 🔊 խոսում է
+    } catch {
+        document.getElementById("result").innerText = "Չհասկացա 😅";
+        speak("Չհասկացա");
+    }
+};
+
+function speak(text) {
+    let msg = new SpeechSynthesisUtterance("Պատասխան " + text);
+    msg.lang = "hy-AM";
+    speechSynthesis.speak(msg);
+}
+
+function processSpeech(text) {
+
+    if (text.includes("տոկոս")) {
+        let parts = text.split("տոկոս");
+        let percent = wordsToNumber(parts[0]);
+        let number = wordsToNumber(parts[1]);
+        return number * percent / 100;
+    }
+
+    if (text.includes("քառակուսի")) {
+        let num = wordsToNumber(text.replace("քառակուսի",""));
+        return num * num;
+    }
+
+    if (text.includes("արմատ")) {
+        let num = wordsToNumber(text.replace("արմատ",""));
+        return Math.sqrt(num);
+    }
+
+    let expr = text
+        .replace("գումարած", "+")
+        .replace("հանած", "-")
+        .replace("բազմապատկած", "*")
+        .replace("բաժանած", "/");
+
+    expr = convertNumbers(expr);
+
+    return eval(expr);
+}
+
+function wordsToNumber(text) {
+    let map = {
+        "զրո":0,"մեկ":1,"երկու":2,"երեք":3,"չորս":4,
+        "հինգ":5,"վեց":6,"յոթ":7,"ութ":8,"ինը":9,
+        "տաս":10,"քսան":20,"երեսուն":30,"քառասուն":40,
+        "հիսուն":50,"վաթսուն":60,"յոթանասուն":70,
+        "ութանասուն":80,"իննսուն":90,"հարյուր":100
+    };
+
+    let sum = 0;
+    text.split(" ").forEach(w => {
+        if (map[w]) sum += map[w];
+    });
+
+    return sum;
+}
+
+function convertNumbers(text) {
+    return text.split(" ").map(w => {
+        let num = wordsToNumber(w);
+        return num ? num : w;
+    }).join("");
+}
+</script>
+
+</body>
+</html>
